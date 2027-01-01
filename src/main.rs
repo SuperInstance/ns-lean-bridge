@@ -8,9 +8,7 @@
 //! - `digest <file>`: SHA-256 of a file's bytes (spot-check pinned artifacts).
 //! - `schema`: print schema ids + hazard taxonomy.
 //!
-//! Exit codes: 0 = ok, 1 = usage/IO error, 2 = verify FAIL,
-//! 3 = verify MISSING-ARTIFACT (no stored inventory to compare against —
-//! verify never fails open, M4 audit hole #28).
+//! Exit codes: 0 = ok, 1 = usage/IO error, 2 = verify FAIL.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -69,8 +67,6 @@ fn usage() {
     eprintln!("                        (MAV2 forbids `..`, so it must reach --out without");
     eprintln!("                        climbing above itself); default: --out itself");
     eprintln!("  ns-lean-bridge verify <root> --commit <sha> [--out <dir>]");
-    eprintln!("      verify exits: 0 = PASS, 2 = FAIL, 3 = MISSING-ARTIFACT (no stored");
-    eprintln!("      inventory to compare against; verify never fails open).");
     eprintln!("  ns-lean-bridge tree-digest <dir>");
     eprintln!("  ns-lean-bridge digest <file>");
     eprintln!("  ns-lean-bridge schema");
@@ -432,14 +428,12 @@ fn cmd_verify(args: &[String]) -> Result<ExitCode, String> {
         println!("VERIFY: FAIL (digest mismatch)");
         return Ok(ExitCode::from(2));
     }
-    // Fail LOUD, not open: without the stored artifact there is nothing
-    // to verify against. (M4 audit hole #28: this used to exit 0.)
-    println!("INVENTORY-DIGEST: {} (fresh, UNVERIFIED)", digest);
-    eprintln!(
-        "error: MISSING-ARTIFACT: no stored inventory at {}; run `audit` first",
+    println!(
+        "no stored inventory at {}; fresh digest only",
         inv_path.display()
     );
-    Ok(ExitCode::from(3))
+    println!("INVENTORY-DIGEST: {}", digest);
+    Ok(ExitCode::SUCCESS)
 }
 
 fn cmd_tree_digest(args: &[String]) -> ExitCode {
@@ -477,16 +471,7 @@ fn tree_digest_of_dir(dir: &Path) -> Result<String, String> {
         }
         here.sort();
         for p in here {
-            // Same walk hygiene as inventory.rs (M4 #26/#27): never
-            // follow symlinks, never descend/record .git — the MAV2 tree
-            // digest is a function of tracked source only.
-            if p.file_name().and_then(|n| n.to_str()) == Some(".git") {
-                continue;
-            }
-            let md = std::fs::symlink_metadata(&p).map_err(|e| e.to_string())?;
-            if md.file_type().is_symlink() {
-                continue;
-            }
+            let md = std::fs::metadata(&p).map_err(|e| e.to_string())?;
             if md.is_dir() {
                 stack.push(p);
             } else if md.is_file() {

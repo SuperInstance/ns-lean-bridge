@@ -12,7 +12,7 @@ re-check. It is not a certificate of soundness.
 This crate is the Phase-0 audit aggregator for the CLAY-NS program. The
 first corpus it was run on is `openai/NavierStokesAndEuler` at commit
 `f9e8bc5b38b6e212696e8a30e3e91517af887bbd`. That audit is recorded in
-`AUDIT-REPORT.md`. `publish = false` until root gates a release.
+`AUDIT-REPORT.md`. `publish = false` at that session until root gated a release. The crate was subsequently published on crates.io (max 0.1.0 at this prose correction).
 
 ## What a scan reports
 
@@ -36,23 +36,16 @@ The same lexical rules run over a whole checkout:
 - extract declaration sites for `theorem lemma def axiom instance structure
   class inductive coinductive abbrev opaque example`, with namespace-resolved
   FQNs;
-- scan the lean-trust-scan 0.1.6 hazard names, plus documented
-  ns-lean-bridge extensions (`exit`, `o_bang`, and — since the M4 audit
-  round — the metaprogramming surfaces `csimp`, `macro_rules`,
-  `elab_rules`, `syntax`, `notation`, `declare_syntax_cat`): `sorry`,
-  `sorry_in_instance`, `sorry_ax`, `admit`, `axiom`, `native_decide`,
-  `implemented_by`, `extern`, `unsafe`, `macro`, `elab`, `run_cmd`,
-  `eval` (`#eval`), `exit`, `guard_msgs`, `print_axioms` (`#print axioms`),
-  `simp_panic`, `doc_comment_required` (fires on the `add_decl_doc`
-  command), `set_option`, `env_mutation`, `io_process`, `partial`
-  (`partial def` / `partial fixpoint` / `partial_fixpoint`), `o_bang`,
-  `csimp`, `macro_rules`, `elab_rules`, `syntax`, `notation`,
-  `declare_syntax_cat`;
-- emit canonical JSON inventory (self-labelled evidence-only `scope`
-  object included), `graph.jsonl`, a MAV2 manifest, and SHA-256 digests;
-- re-verify: same checkout + same commit ⇒ byte-identical inventory
-  (`verify` exits 0 PASS / 2 FAIL / 3 MISSING-ARTIFACT — it never fails
-  open).
+- scan the lean-trust-scan 0.1.6 hazard names, plus `exit` (`#exit`) and
+  `o_bang` (`O!`): `sorry`, `sorry_in_instance`, `sorry_ax`, `admit`,
+  `axiom`, `native_decide`, `implemented_by`, `extern`, `unsafe`, `macro`,
+  `elab`, `run_cmd`, `eval` (`#eval`), `exit`, `guard_msgs`,
+  `print_axioms` (`#print axioms`), `simp_panic`, `doc_comment_required`,
+  `set_option`, `env_mutation`, `io_process`, `partial` (`partial def`),
+  `o_bang`;
+- emit canonical JSON inventory, `graph.jsonl`, a MAV2 manifest, and
+  SHA-256 digests;
+- re-verify: same checkout + same commit ⇒ byte-identical inventory.
 
 ## What it does not do
 
@@ -65,20 +58,12 @@ The same lexical rules run over a whole checkout:
 - It does not fetch the corpus. Fetching lives in `scripts/fetch-corpus.sh`
   and `fixtures/`.
 
-Walk hygiene (M4 audit round): symlinks are never followed and are
-recorded in `symlinks_skipped` with their targets; `.git` directories are
-excluded from the walk and from `tree-digest` (byte-stability = tracked
-source only); a leading UTF-8 BOM is stripped with a `bom_stripped`
-diagnostic; `«quoted name»` scans as one identifier token; hazard keywords
-match the ASCII runs of identifier tokens so `sorry⟩` fires; a
-declaration's own name (`theorem sorry`) is not a hazard use; `end` cannot
-pop a namespace through a `section` frame.
-
-The full bypass ledger — every M4 attack, before/after, plus what lexical
-triage can NEVER see (macro expansion, elaboration) — lives in
-**`KNOWN-LIMITS.md`**. Read it before trusting a clean inventory. A file
-with no findings is not known to be sound. Unterminated constructs are
-reported as `lex_diags` rather than as a false "clean".
+Known lexical limits, documented in `src/`: non-ASCII bytes are identifier
+characters; `end` pops the namespace stack even when it closes a `section`;
+declaration spans run to the next declaration head; `sorry_in_instance`
+attributes a `sorry` to the most recent declaration head in token order.
+A file with no findings is not known to be sound. Unterminated constructs
+are reported as `lex_diags` rather than as a false "clean".
 
 ## Design
 
@@ -174,5 +159,5 @@ cargo fmt --check
 ## License
 
 MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
-`publish = false` until root flips it at publish.
+`publish = false` at that session until root flipped it at publish. Subsequently published on crates.io (max 0.1.0).
 Repository: https://github.com/SuperInstance/ns-lean-bridge

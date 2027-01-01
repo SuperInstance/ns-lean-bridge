@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30 spike; publish-prep re-measure 2026-12-31 ·
 **Scope:** `breakthroughs/rnd/ns-lean-bridge/` only ·
-`publish = false` (root flips at publish).
+`publish = false` at that session (root flipped at publish). Subsequently published on crates.io (max 0.1.0 at this prose correction).
 
 Evidence labels: `[measured]` from a command run in this crate;
 `[repo-asserted]` quoted from the audited repository, not endorsed.
@@ -11,7 +11,7 @@ Evidence labels: `[measured]` from a command run in this crate;
 
 | # | asked | measured |
 |---|---|---|
-| 1 | Rust crate, zero third-party deps, `forbid(unsafe_code)`, MSRV 1.70 | **Done.** `Cargo.toml`: no `[dependencies]`, no `[dev-dependencies]`, `publish = false`, `rust-version = "1.70"`, `repository = "https://github.com/SuperInstance/ns-lean-bridge"`. Lib has `#![forbid(unsafe_code)]` + `#![warn(missing_docs)]`. MSRV machine-verified 2026-12-31: `cargo +1.70 test --locked` **34/34** suite tests + **1/1** doctest passed, 0 failed, 0 ignored. Lockfile version 3 was accepted by Cargo 1.70; `Cargo.lock` was not moved aside. `[measured]` |
+| 1 | Rust crate, zero third-party deps, `forbid(unsafe_code)`, MSRV 1.70 | **Done.** `Cargo.toml`: no `[dependencies]`, no `[dev-dependencies]`, `publish = false` at the 2026-12-31 measurement, `rust-version = "1.70"`, `repository = "https://github.com/SuperInstance/ns-lean-bridge"`. Lib has `#![forbid(unsafe_code)]` + `#![warn(missing_docs)]`. MSRV machine-verified 2026-12-31: `cargo +1.70 test --locked` **34/34** suite tests + **1/1** doctest passed, 0 failed, 0 ignored. Lockfile version 3 was accepted by Cargo 1.70; `Cargo.lock` was not moved aside. `[measured]` |
 | 2 | lean file walker + inventory schema + uses-graph + JSON + MAV2 output | **Done.** Walker sorts by relative path; inventory schema `ns-lean-bridge/inventory/v1`; 12 declaration kinds incl. namespace-resolved FQNs; hazard taxonomy aligned by name with lean-trust-scan 0.1.6's `HazardKind::ALL` (21/21 kinds) + 2 additions (`exit`, `o_bang`); proof-graph-lite 376,371 deduped edges; MAV2 manifest pins inventory+graph+corpus tree |
 | 3 | synthetic per-hazard tests, golden fixtures, fixed seeds | **Done.** 12/12 golden fixtures (`tests/fixtures/hazards/`); suite split: lib 2, CLI 3, golden hazards 14, MAV2 shape 3, unit 11, OpenAI-corpus integration 1. Sum 34/34 before the publish-prep doctest. |
 | 4 | integration test over FETCHED OpenAI files, skip-if-absent | **Done.** `tests/integration_openai.rs` ran on the copied corpus at `fixtures/fetched/f9e8bc5b38b6e212696e8a30e3e91517af887bbd` (stable 25.61 s; MSRV 29.96 s on the final re-measure). Fixed-seed assertions held: file counts, declaration counts, hazard counts, headline decls, tree-digest cross-check. The test still skips when the corpus is absent. |
@@ -106,4 +106,4 @@ They are not hidden and the kill was not re-tuned.
 - The fetched corpus (~33.7 MB) is gitignored by design; re-fetch with
   `bash scripts/fetch-corpus.sh` (must yield tree digest `f4adece8…`).
 - `publish = false`. Root gates and publishes. This crate was not uploaded
-  to crates.io.
+  to crates.io at that session. It was subsequently published on crates.io (max 0.1.0 at this prose correction).

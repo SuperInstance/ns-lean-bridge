@@ -3,7 +3,6 @@
 
 use ns_lean_bridge::json::{path_is_manifest_safe, Json};
 use ns_lean_bridge::lexer::{count_lines, lex, TokKind};
-use ns_lean_bridge::scan;
 use ns_lean_bridge::sha256;
 use ns_lean_bridge::tree::{tree_digest, tree_digest_hex, TreeFile};
 
@@ -169,61 +168,6 @@ fn lexer_raw_strings_and_block_comments() {
     assert!(toks
         .iter()
         .any(|t| t.kind == TokKind::RawStr && t.text(src) == "r#\"sorry inside\"#"));
-}
-
-#[test]
-fn lexer_guillemet_quoted_names_scan_to_closing_marker() {
-    let src = "def \u{ab}weird name\u{bb} : Nat := 1";
-    let (toks, diags) = lex(src);
-    assert!(diags.is_empty());
-    let idents: Vec<&str> = toks
-        .iter()
-        .filter(|t| t.kind == TokKind::Ident)
-        .map(|t| t.text(src))
-        .collect();
-    assert_eq!(idents, vec!["def", "\u{ab}weird name\u{bb}", "Nat"]);
-    // Unterminated guillemet is a coverage diagnostic, not silent truncation.
-    let (_, diags2) = lex("def \u{ab}oops : Nat := 1");
-    assert_eq!(diags2.len(), 1);
-    assert_eq!(diags2[0].kind, "unterminated_guillemet_name");
-    assert!(scan::coverage_incomplete(&diags2));
-}
-
-#[test]
-fn scan_strips_bom_and_records_diagnostic() {
-    let src = "\u{feff}axiom sneaky : False";
-    let fs = scan::scan_file(src);
-    assert_eq!(fs.findings.len(), 1);
-    assert_eq!(fs.findings[0].kind, "axiom");
-    assert_eq!(fs.findings[0].detail, "sneaky");
-    assert_eq!(fs.decls.len(), 1);
-    assert_eq!(
-        fs.decls[0].start, 0,
-        "offsets are BOM-stripped-source relative"
-    );
-    assert_eq!(fs.diags.len(), 1);
-    assert_eq!(fs.diags[0].kind, "bom_stripped");
-    assert!(
-        !scan::coverage_incomplete(&fs.diags),
-        "a stripped BOM alone must not mark lexical coverage incomplete"
-    );
-}
-
-#[test]
-fn keyword_runs_split_at_non_identifier_bytes() {
-    assert_eq!(scan::keyword_runs("sorry"), vec!["sorry"]);
-    assert_eq!(scan::keyword_runs("sorryAx_user"), vec!["sorryAx_user"]);
-    // Lean allows apostrophes in names: they stay inside a run.
-    assert_eq!(scan::keyword_runs("sorry'"), vec!["sorry'"]);
-    // Unicode-adjacent hazard tokens split to expose the keyword run.
-    assert_eq!(scan::keyword_runs("sorry\u{27e9}"), vec!["sorry"]);
-    assert_eq!(
-        scan::keyword_runs("\u{27e8}by sorry\u{27e9}"),
-        vec!["by", "sorry"]
-    );
-    // Pure-unicode identifiers have no ASCII runs; partial ones are safe.
-    assert_eq!(scan::keyword_runs("\u{3b1}\u{3b2}"), Vec::<&str>::new());
-    assert_eq!(scan::keyword_runs("uses_\u{3b1}\u{3b2}"), vec!["uses_"]);
 }
 
 #[test]

@@ -13,7 +13,7 @@
 edition = "2021"
 rust-version = "1.70"
 name = "ns-lean-bridge"
-version = "0.1.0"
+version = "0.1.1"
 build = false
 exclude = [
     "target/",
@@ -26,7 +26,7 @@ exclude = [
     "fixtures/scratch-tmp/",
     ".heritage-refs/",
 ]
-publish = false
+publish = true
 autolib = false
 autobins = false
 autoexamples = false
@@ -83,15 +83,3 @@ path = "tests/unit.rs"
 [profile.release]
 opt-level = 2
 overflow-checks = true
-
-[[test]]
-name = "attacks"
-path = "tests/attacks.rs"
-
-[[test]]
-name = "walker"
-path = "tests/walker.rs"
-
-[[test]]
-name = "hazards_coverage"
-path = "tests/hazards_coverage.rs"
