@@ -1,0 +1,13 @@
+/target
+/target-msrv
+audit-output/
+
+# Fetched target corpus + fetch intermediates (regenerable; provenance in fixtures/*.md|tsv)
+fixtures/fetched/
+fixtures/repo.tar.gz
+fixtures/tarball-resp.bin
+fixtures/scratch/
+fixtures/scratch-tmp/
+
+# Heritage crate tarballs kept for API reference only (not part of the crate)
+.heritage-refs/

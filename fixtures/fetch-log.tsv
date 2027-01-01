@@ -1,0 +1,5 @@
+utc	endpoint	http_status	body_bytes	body_sha256	note
+2026-12-30T20:29:49Z	repos/openai/NavierStokesAndEuler	200	8143	75a8e1292dd72fd843646e8c5e4ec2390f409a54c545a57f96f8d30b34f580bf	metadata-endpoint
+2026-12-30T20:29:55Z	repos/openai/NavierStokesAndEuler/commits/main	200	1176572	e8fa9a37df7ff98e88e8f1e4efa00258913728520e0c4b3660bdc1e7aef4d5fc	metadata-endpoint
+2026-12-30T20:29:58Z	repos/openai/NavierStokesAndEuler/git/trees/f9e8bc5b38b6e212696e8a30e3e91517af887bbd?recursive=1	200	681283	6f0fa0c665a5f43b29e9f27a08fc57bc86e4be28e838085f6eb4571158c797ce	metadata-endpoint
+2026-12-30T20:31:09Z	repos/openai/NavierStokesAndEuler/tarball/<pinned-sha f9e8bc5b>	HTTP/2.0 200 OK	6535449	8ac9b0b2db70385f1e466b6ad600476dcad62d687d78a38f24fd1e8662bd04a0	bulk content fetch at pinned commit (tarball export, not a clone)

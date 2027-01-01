@@ -1,0 +1,4 @@
+# MAV2 tree digest of fixtures/fetched/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/ (all regular files, sorted by relative path, fold: relpath+sha256hex)
+root=fixtures/fetched/f9e8bc5b38b6e212696e8a30e3e91517af887bbd
+files=2669
+sha256=f4adece8be45c01d6579e4cf5cf38feeb6d067af3d58519a1a90f814db579828
