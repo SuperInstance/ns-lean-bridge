@@ -1,0 +1,1 @@
+theorem axiom_like : True := trivial

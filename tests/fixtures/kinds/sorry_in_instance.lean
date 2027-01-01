@@ -1,0 +1,1 @@
+instance inst : Inhabited Nat := by sorry

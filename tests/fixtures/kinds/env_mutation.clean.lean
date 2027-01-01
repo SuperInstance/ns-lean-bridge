@@ -1,0 +1,1 @@
+def initialize_note : Nat := 1

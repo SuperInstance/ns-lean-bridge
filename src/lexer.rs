@@ -10,8 +10,12 @@
 //!
 //! - Any non-ASCII byte is treated as an identifier character. Lean unicode
 //!   identifiers work; unicode *punctuation* (e.g. `→`) is therefore lexed as
-//!   an identifier-like token. Harmless for hazard matching (no hazard token
-//!   is unicode), and it never merges two ASCII hazard keywords.
+//!   an identifier-like token. Since the M4 audit round, hazard keyword
+//!   matching in `scan.rs` runs over the maximal ASCII identifier runs of
+//!   each token, so a keyword glued to non-ASCII bytes (`sorry⟩`) still
+//!   fires while unicode identifier structure is preserved. `«quoted
+//!   name»` (Lean's guillemet name escape) scans as ONE identifier token
+//!   up to the closing `»`, even across spaces.
 //! - Dotted names (`A.B.c`) are merged into one identifier token when the dot
 //!   is followed by an identifier start; `x.1` projections and `1.5` numbers
 //!   are not.
@@ -63,11 +67,12 @@ impl Tok {
     }
 }
 
-/// A lexical coverage diagnostic (unterminated construct).
+/// A lexical coverage diagnostic.
 #[derive(Clone, Copy, Debug)]
 pub struct LexDiag {
     /// One of: `unterminated_block_comment`, `unterminated_string`,
-    /// `unterminated_raw_string`.
+    /// `unterminated_raw_string`, `unterminated_guillemet_name`,
+    /// `bom_stripped` (a normalization notice, not a coverage gap).
     pub kind: &'static str,
     /// 1-based line where the unterminated construct starts.
     pub line: u32,
@@ -224,6 +229,38 @@ pub fn lex(src: &str) -> (Vec<Tok>, Vec<LexDiag>) {
                 continue;
             }
             // `r` not followed by a raw-string quote: fall through to ident.
+        }
+
+        // Guillemet-quoted identifier: « ... » scans as one token even
+        // across spaces (Lean's name escape). Unterminated consumes to EOF.
+        if c == 0xC2 && i + 1 < n && b[i + 1] == 0xAB {
+            let mut j = i + 2;
+            let mut closed = false;
+            while j < n {
+                if b[j] == 0xC2 && j + 1 < n && b[j + 1] == 0xBB {
+                    j += 2;
+                    closed = true;
+                    break;
+                }
+                if b[j] == b'\n' {
+                    line += 1;
+                }
+                j += 1;
+            }
+            toks.push(Tok {
+                kind: TokKind::Ident,
+                start,
+                end: j.min(n),
+                line: start_line,
+            });
+            if !closed {
+                diags.push(LexDiag {
+                    kind: "unterminated_guillemet_name",
+                    line: start_line,
+                });
+            }
+            i = j.min(n);
+            continue;
         }
 
         // Identifier (with dotted continuation).

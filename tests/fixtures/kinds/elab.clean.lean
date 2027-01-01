@@ -1,0 +1,1 @@
+def elaboration_note : Nat := 1

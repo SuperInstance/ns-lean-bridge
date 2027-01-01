@@ -1,0 +1,1 @@
+def guard_note : Nat := 1

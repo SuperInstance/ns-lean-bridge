@@ -1,0 +1,1 @@
+def admit_count : Nat := 1

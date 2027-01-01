@@ -1,0 +1,1 @@
+register_option my.opt Nat

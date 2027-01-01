@@ -1,0 +1,1 @@
+attribute [simp_panic] theorem t : True := trivial

@@ -1,0 +1,1 @@
+def csimp_note : Nat := 1
