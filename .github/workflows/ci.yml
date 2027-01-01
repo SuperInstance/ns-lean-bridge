@@ -19,11 +19,31 @@ jobs:
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@v2
 
-      - name: Run tests
-        run: cargo test --all-targets
+      # M4 audit round: --all-targets EXCLUDES doctests (README advertises
+      # a compiling doctest), and the old job ran without --locked.
+      - name: Run tests (all targets)
+        run: cargo test --locked --all-targets
+
+      - name: Run doctests
+        run: cargo test --locked --doc
 
       - name: Run clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Check formatting
         run: cargo fmt --check
+
+  # MSRV: Cargo.toml claims rust-version = "1.70", and RESULTS.md reports a
+  # 1.70.0 pass measured on the author's box — NOT re-verified by the M4
+  # fix round (the fix-round machine has no 1.70 toolchain and rustup
+  # mutations are forbidden on it). This job is intentionally left as the
+  # author-agent's decision: uncomment to make CI the verifier of record.
+  # If it fails, fix the code or lower the claim — do not delete this note.
+  #
+  # msrv:
+  #   name: MSRV 1.70
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: dtolnay/rust-toolchain@1.70
+  #     - run: cargo test --locked
