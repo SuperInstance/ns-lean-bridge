@@ -1,0 +1,1 @@
+theorem fast : (1 : Nat) < 2 := by native_decide

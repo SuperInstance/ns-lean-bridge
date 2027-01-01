@@ -1,0 +1,1 @@
+elab "xyzzy" : term => pure (Lean.mkNatLit 1)

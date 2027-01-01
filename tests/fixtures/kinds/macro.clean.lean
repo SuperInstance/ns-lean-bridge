@@ -1,0 +1,1 @@
+def macro_note : Nat := 1

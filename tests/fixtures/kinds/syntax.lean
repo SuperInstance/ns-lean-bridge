@@ -1,0 +1,1 @@
+syntax "kw" : command

@@ -1,0 +1,1 @@
+def unsafe_note : Nat := 1

@@ -1,0 +1,1 @@
+def implemented_by_note : Nat := 1

@@ -1,0 +1,1 @@
+def partial_sum : Nat := 1

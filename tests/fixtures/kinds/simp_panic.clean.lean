@@ -1,0 +1,1 @@
+def simp_panic_note : Nat := 1

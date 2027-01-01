@@ -1,0 +1,1 @@
+def notation_note : Nat := 1

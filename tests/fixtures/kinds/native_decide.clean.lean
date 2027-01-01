@@ -1,0 +1,1 @@
+def native_decide_note : Nat := 1

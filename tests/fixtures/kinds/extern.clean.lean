@@ -1,0 +1,1 @@
+def extern_note : Nat := 1

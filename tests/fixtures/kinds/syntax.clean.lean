@@ -1,0 +1,1 @@
+def syntax_note : Nat := 1

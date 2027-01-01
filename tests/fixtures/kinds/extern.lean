@@ -1,0 +1,1 @@
+@[extern "c_fn"] opaque cfn : Nat

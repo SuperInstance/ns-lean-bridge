@@ -1,0 +1,1 @@
+theorem sorry_ax_like : True := trivial

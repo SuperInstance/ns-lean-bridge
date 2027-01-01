@@ -1,0 +1,1 @@
+@[implemented_by fastFn] def slowFn : Nat := 1

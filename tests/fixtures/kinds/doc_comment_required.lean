@@ -1,0 +1,1 @@
+add_decl_doc my_thm
