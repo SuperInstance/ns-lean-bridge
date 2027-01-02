@@ -12,7 +12,8 @@ re-check. It is not a certificate of soundness.
 This crate is the Phase-0 audit aggregator for the CLAY-NS program. The
 first corpus it was run on is `openai/NavierStokesAndEuler` at commit
 `f9e8bc5b38b6e212696e8a30e3e91517af887bbd`. That audit is recorded in
-`AUDIT-REPORT.md`. `publish = false` until root gates a release.
+`AUDIT-REPORT.md`. Version 0.1.0 is published on crates.io; changes on `main`
+since then are not released, and the manifest keeps `publish = false`.
 
 ## What a scan reports
 
@@ -174,5 +175,5 @@ cargo fmt --check
 ## License
 
 MIT OR Apache-2.0. See `LICENSE-MIT` and `LICENSE-APACHE`.
-`publish = false` until root flips it at publish.
+`publish = false` in the manifest; version 0.1.0 is published on crates.io.
 Repository: https://github.com/SuperInstance/ns-lean-bridge
